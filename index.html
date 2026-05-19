@@ -1,0 +1,728 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Inflasi: Ketika Harga Terus Bergerak</title>
+
+<!-- Google Fonts -->
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+<!-- Font Awesome -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" integrity="" crossorigin="anonymous" />
+
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+:root{
+  --navy:#031124;
+  --cyan:#0fb5d2;
+  --pastel:#7dd3fc;
+  --glass: rgba(255,255,255,0.06);
+  --accent: linear-gradient(135deg,#063a5a,#0fb5d2 60%,#a7e8ff);
+  --soft: rgba(255,255,255,0.05);
+  --glow: 0 8px 30px rgba(15,181,210,0.08);
+  --radius:16px;
+  font-family: 'Poppins', sans-serif;
+  color: #eaf6ff;
+}
+
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  background: radial-gradient(1000px 600px at 10% 10%, rgba(7,46,64,0.6), transparent 10%),
+              linear-gradient(180deg, #00111a 0%, #022437 45%, #071730 100%);
+  -webkit-font-smoothing:antialiased;
+  -moz-osx-font-smoothing:grayscale;
+  overflow-x:hidden;
+  padding-bottom:60px;
+}
+
+/* Top navbar */
+.nav{
+  position:sticky; top:12px; z-index:50;
+  max-width:1100px; margin:16px auto; display:flex; align-items:center; justify-content:space-between;
+  padding:10px 16px; gap:12px;
+  background: linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.01));
+  border-radius:28px; backdrop-filter: blur(8px);
+  box-shadow: var(--glow);
+}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{
+  width:48px;height:48px;border-radius:12px;
+  background:linear-gradient(135deg,var(--navy),var(--cyan));
+  display:flex;align-items:center;justify-content:center;font-weight:700;color:white;
+  box-shadow:0 6px 20px rgba(2,58,86,0.35);
+}
+.nav-links{display:flex;gap:12px;align-items:center}
+.nav-links a{
+  color:rgba(255,255,255,0.9); text-decoration:none; padding:10px 14px; border-radius:12px;
+  transition: all .18s ease; font-weight:600; font-size:14px;
+}
+.nav-links a:hover{ transform:translateY(-3px); background:rgba(255,255,255,0.03); box-shadow:var(--glow) }
+.cta{
+  background: linear-gradient(90deg,#0fb5d2,#63d2ee); color:#012; padding:8px 14px; border-radius:12px; font-weight:700;
+  box-shadow: 0 6px 18px rgba(11,160,190,0.14);
+}
+
+/* Main container */
+.container{max-width:1100px;margin:30px auto;padding:16px}
+
+/* Hero */
+.hero{
+  display:grid; grid-template-columns: 1fr 420px; gap:28px; align-items:center;
+}
+.hero-card{
+  padding:28px; border-radius:20px; background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+  box-shadow: var(--glow); position:relative; overflow:hidden; min-height:320px;
+  backdrop-filter: blur(6px);
+}
+.hero h1{ font-size:28px; line-height:1.05; margin-bottom:10px; color: #eafcff; text-shadow: 0 4px 18px rgba(0,0,0,0.4) }
+.hero p{ color: #d2f6ff; margin-bottom:18px; opacity:0.95 }
+.btn-start{ display:inline-flex; gap:10px; align-items:center; padding:10px 16px; border-radius:12px; background:var(--accent); color:#012; font-weight:700; text-decoration:none; box-shadow:0 10px 30px rgba(10,120,160,0.12) }
+.hero-ill{
+  border-radius:20px; padding:20px; display:flex; align-items:center; justify-content:center;
+  background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+  box-shadow: inset 0 2px 18px rgba(255,255,255,0.02);
+}
+
+/* sea waves animation */
+.wave{
+  position:absolute; height:160px; left:-10%; right:-10%; bottom:-40px; opacity:0.22;
+  background: radial-gradient(ellipse at center, rgba(127,206,255,0.12), transparent 40%);
+  filter: blur(8px); transform: rotate(-2deg);
+  animation: waveMove 10s linear infinite;
+}
+.wave:before, .wave:after{
+  content:""; position:absolute; left:0; right:0; height:40px; background:linear-gradient(90deg, rgba(255,255,255,0.06), transparent 30%);
+}
+@keyframes waveMove{
+  from{ transform: translateX(-6%) rotate(-2deg) }
+  to{ transform: translateX(6%) rotate(-2deg) }
+}
+
+/* bubbles */
+.bubble{
+  position:absolute; border-radius:50%; background: radial-gradient(circle at 30% 30%, rgba(255,255,255,0.12), rgba(15,181,210,0.06));
+  box-shadow: 0 8px 20px rgba(10,120,160,0.06); opacity:0.9;
+  animation: floatUp 8s infinite ease-in;
+}
+.b1{width:120px;height:120px; left:6%; top:10%; animation-duration:9s}
+.b2{width:72px;height:72px; right:6%; top:6%; animation-duration:7s}
+.b3{width:40px;height:40px; left:30%; top:28%; animation-duration:10s}
+@keyframes floatUp{
+  0%{ transform: translateY(0) rotate(0) scale(0.96) }
+  50%{ transform: translateY(-10px) rotate(6deg) scale(1.02) }
+  100%{ transform: translateY(0) rotate(0) scale(0.96) }
+}
+
+/* Material cards */
+.section-title{display:flex;align-items:center;gap:12px;margin:20px 0}
+.cards{display:grid; grid-template-columns: repeat(2,1fr); gap:14px}
+.card{
+  background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+  padding:18px;border-radius:16px; box-shadow:var(--glow); transition: transform .18s;
+  border:1px solid rgba(255,255,255,0.03);
+}
+.card:hover{ transform: translateY(-6px) }
+.card .icon{width:54px;height:54px;border-radius:12px;background:linear-gradient(135deg,#063a5a,#0fb5d2);display:flex;align-items:center;justify-content:center;font-size:20px;color:white;margin-right:12px}
+.card-row{display:flex;align-items:flex-start;gap:12px}
+
+/* single column for long text */
+.full{grid-column:1/-1;padding:18px;border-radius:16px;background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));}
+
+/* highlights */
+.hi{color:#bfefff;font-weight:700; background: linear-gradient(90deg, rgba(11,160,190,0.12), transparent); padding:2px 6px; border-radius:6px}
+
+/* table */
+.table{width:100%;border-collapse:collapse;margin-top:12px}
+.table th, .table td{padding:10px;border-bottom:1px dashed rgba(255,255,255,0.04); text-align:left; font-size:14px; color:#dff7ff}
+.table th{opacity:0.9;font-weight:700}
+
+/* Quiz styles */
+.quiz{display:grid;gap:12px}
+.quiz-card{padding:18px;border-radius:14px;background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01)); box-shadow:var(--glow)}
+.q-title{font-weight:700;margin-bottom:10px}
+.options{display:flex;flex-direction:column;gap:10px}
+.option{
+  padding:12px;border-radius:10px;background:rgba(255,255,255,0.02); cursor:pointer; transition: all .12s ease; border:1px solid rgba(255,255,255,0.03);
+}
+.option:hover{ transform:translateY(-4px); box-shadow:var(--glow) }
+.option.correct{background:linear-gradient(90deg, rgba(46,204,113,0.14), rgba(46,204,113,0.06)); border-color:rgba(46,204,113,0.3); color:#eafff2}
+.option.wrong{background:linear-gradient(90deg, rgba(255,99,132,0.08), rgba(255,99,132,0.02)); border-color:rgba(255,99,132,0.2); color:#fff0f2}
+
+/* progress & timer */
+.progress{height:10px;background:rgba(255,255,255,0.03);border-radius:12px; overflow:hidden}
+.progress > span{display:block;height:100%;background:linear-gradient(90deg,#0fb5d2,#7dd3fc);width:0%}
+.timer{font-weight:700;color:#bfefff}
+
+/* Game area */
+.game-area{position:relative; height:360px; overflow:hidden; border-radius:14px; padding:12px; background: linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.02)); border:1px solid rgba(255,255,255,0.03)}
+.falling{position:absolute; top:-40px; padding:8px 12px; border-radius:10px; background:linear-gradient(90deg,#0fb5d2,#63d2ee); color:#012; cursor:pointer; box-shadow: 0 12px 28px rgba(10,120,160,0.12)}
+.hud{display:flex;gap:12px;align-items:center}
+
+/* Chart container */
+.chart-card{padding:18px;border-radius:14px;background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01)); box-shadow:var(--glow)}
+
+/* footer */
+.footer{max-width:1100px;margin:40px auto 60px;padding:18px;border-radius:12px;background:linear-gradient(90deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));display:flex;justify-content:space-between;align-items:center}
+.footer small{opacity:0.9}
+
+/* responsive */
+@media(max-width:920px){
+  .hero{grid-template-columns:1fr; gap:14px}
+  .cards{grid-template-columns:1fr}
+  .nav{margin:8px}
+  .hero-ill{order: -1}
+}
+@media(max-width:420px){
+  .nav-links{display:none}
+  .logo{width:42px;height:42px}
+}
+</style>
+</head>
+<body>
+
+<!-- Navbar -->
+<header class="nav" role="navigation" aria-label="Main">
+  <div class="brand">
+    <div class="logo"><i class="fa-solid fa-water"></i></div>
+    <div>
+      <div style="font-weight:700">Inflasi.ID</div>
+      <div style="font-size:12px;opacity:0.8">Belajar Ekonomi SMK</div>
+    </div>
+  </div>
+  <nav class="nav-links" aria-label="Menu">
+    <a href="#beranda"><i class="fa-solid fa-home" style="margin-right:6px;font-size:14px"></i>Beranda</a>
+    <a href="#materi"><i class="fa-solid fa-book" style="margin-right:6px;font-size:14px"></i>Materi</a>
+    <a href="#quiz"><i class="fa-solid fa-pen" style="margin-right:6px;font-size:14px"></i>Quiz</a>
+    <a href="#game"><i class="fa-solid fa-gamepad" style="margin-right:6px;font-size:14px"></i>Game</a>
+    <a href="#grafik"><i class="fa-solid fa-chart-line" style="margin-right:6px;font-size:14px"></i>Grafik</a>
+    <a href="#tentang"><i class="fa-solid fa-circle-info" style="margin-right:6px;font-size:14px"></i>Tentang</a>
+  </nav>
+  <a class="cta" href="#materi"><i class="fa-solid fa-play" style="margin-right:6px"></i>Mulai Belajar</a>
+</header>
+
+<main class="container">
+  <!-- Hero -->
+  <section id="beranda" class="hero">
+    <div class="hero-card">
+      <div class="wave" aria-hidden="true"></div>
+      <div class="bubble b1" aria-hidden="true"></div>
+      <div class="bubble b2" aria-hidden="true"></div>
+      <div class="bubble b3" aria-hidden="true"></div>
+
+      <h1>Inflasi : Ketika Harga Terus Bergerak</h1>
+      <p><span class="hi">Pelajari</span> penyebab, dampak, dan cara mengatasi inflasi dengan cara yang seru dan interaktif! Cocok untuk siswi SMK kelas 10.</p>
+      <div style="display:flex;gap:12px;align-items:center">
+        <a class="btn-start" href="#materi"><i class="fa-solid fa-rocket"></i> Mulai Belajar</a>
+        <div style="font-size:13px;color:#d2f6ff;opacity:0.9">Durasi singkat, penjelasan mudah</div>
+      </div>
+    </div>
+
+    <aside class="hero-ill">
+      <!-- simple modern illustration -->
+      <svg width="340" height="260" viewBox="0 0 340 260" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <defs>
+          <linearGradient id="g1" x1="0" x2="1"><stop offset="0" stop-color="#063a5a"/><stop offset="1" stop-color="#0fb5d2"/></linearGradient>
+     div styl   </defs>
+        <rect x="10" y="20" rx="18" width="320" height="220" fill="url(#g1)" opacity="0.95"/>
+        <g fill="#eafcff" opacity="0.95">
+          <rect x="36" y="50" rx="8" width="220" height="18"/>
+          <rect x="36" y="82" rx="8" width="160" height="18"/>
+          <rect x="36" y="114" rx="8" width="260" height="18"/>
+          <circle cx="280" cy="70" r="26" />
+          <rect x="110" y="150" rx="6" width="140" height="64" fill="#a7e8ff" opacity="0.12"/>
+        </g>
+      </svg>
+    </aside>
+  </section>
+
+  <!-- Materi -->
+  <section id="materi" style="margin-top:22px">
+    <div class="section-title">
+      <h2 style="font-size:20px"><i class="fa-solid fa-book" style="margin-right:10px;color:#0fb5d2"></i>Materi : Inflasi</h2>
+      <small style="opacity:0.8">Penjelasan mudah & contoh nyata</small>
+    </div>
+
+    <div class="cards">
+      <article class="card">
+        <div class="card-row">
+          <div class="icon"><i class="fa-solid fa-info"></i></div>
+          <div>
+            <h3>Pengertian Inflasi</h3>
+            <p>Inflasi adalah  <span class="hi">kenaikan harga barang dan jasa</span>,terus-menerus dan berkelanjutan dalam jangka waktu tertentu yang menyebabkan penurunan nilai atau daya beli uang.  </span> Menurut Bank Indonesia dan Badan Pusat Statistik (BPS), inflasi tidak dihitung berdasarkan kenaikan harga satu atau dua barang saja, melainkan mencerminkan kecenderungan umum naiknya harga di pasar. </p>
+            <ul style="margin-top:6px;color:#dff9ff">
+          </div>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-row">
+          <div class="icon"><i class="fa-solid fa-fire-flame-curved"></i></div>
+          <div>
+            <h3>Penyebab Inflasi</h3>
+            <ol style="margin-top:6px;color:#dff9ff">
+              <li><strong>Permintaan naik</strong> (demand-pull): ketika permintaan melebihi pasokan.</li>
+              <li><strong>Biaya produksi naik</strong> (cost-push): kenaikan upah atau harga bahan baku.</li>
+              <li><strong>Cetak uang berlebih</strong>: terlalu banyak uang beredar tanpa peningkatan barang.</li>
+              <li><strong>Ekspektasi inflasi</strong> membuat pelaku ekonomi menaikkan harga lebih awal.</li>
+            </ol>
+          </div>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-row">
+          <div class="icon"><i class="fa-solid fa-shapes"></i></div>
+          <div>
+            <h3>Jenis-jenis Inflasi</h3>
+            <p style="color:#dff9ff">Beberapa jenis umum :</p>
+            <ul style="color:#dff9ff">
+              <li>Inflasi moderat, galloping (tinggi), hyperinflation (sangat tinggi)</li>
+              <li>Inflasi permintaan, inflasi biaya, struktural</li>
+            </ul>
+          </div>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-row">
+          <div class="icon"><i class="fa-solid fa-chart-line"></i></div>
+          <div>
+            <h3>Dampak Inflasi bagi Masyarakat</h3>
+            <ul style="color:#dff9ff">
+              <li>Menurunnya daya beli terutama bagi yang pendapatannya tetap</li>
+              <li>Harga barang pokok naik → beban rumah tangga</li>
+              <li>Menimbulkan ketidakpastian bagi pelaku usaha</li>
+              <li>Jika terkendali, dapat memacu investasi; jika tak terkendali, menghambat</li>
+            </ul>
+          </div>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-row">
+          <div class="icon"><i class="fa-solid fa-toolbox"></i></div>
+          <div>
+            <h3>Cara Mengatasi Inflasi</h3>
+            <p style="color:#dff9ff">Langkah yang biasa dilakukan pemerintah dan bank sentral:</p>
+            <ul style="color:#dff9ff">
+              <li><strong>Kebijakan moneter</strong>: menaikkan suku bunga untuk mengurangi uang beredar.</li>
+              <li><strong>Kebijakan fiskal</strong>: mengontrol belanja pemerintah dan pajak.</li>
+              <li><strong>Meningkatkan produksi</strong> : agar pasokan barang terpenuhi.</li>
+              <li><strong>Kontrol harga</strong> : pada barang strategis (berisiko, harus hati-hati).</li>
+            </ul>
+          </div>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-row">
+          <div class="icon"><i class="fa-solid fa-lightbulb"></i></div>
+          <div>
+            <h3>Contoh Inflasi dalam Kehidupan Sehari-hari</h3>
+            <p style="color:#dff9ff">Contoh nyata : roti yang dulu Rp5.000 sekarang Rp7.000; bensin, listrik, dan biaya sekolah yang meningkat.</p>
+            <p style="font-size:13px;color:#dff9ff">Mengapa penting : agar siswa dapat mengaitkan teori dengan realitas di pasar dan rumah tangga.</p>
+          </div>
+        </div>
+      </article>
+
+      <article class="full">
+        <h3><i class="fa-solid fa-check-double" style="margin-right:10px;color:#0fb5d2"></i>Kesimpulan Materi</h3>
+        <p style="color:#dff9ff; margin-top:8px">Inflasi dapat memengaruhi banyak aspek ekonomi memengaruhi daya beli masyarakat, memengaruhi pertumbuhan ekonomi, dan menaikkan atau menurunkan biaya bunga utang nasional.</p>
+      </article>
+    </div>
+  </section>
+  <section id="quiz" style="margin-top:28px">
+    <div class="section-title">
+      <h2 style="font-size:20px"><i class="fa-solid fa-pen" style="margin-right:10px;color:#0fb5d2"></i>Quiz Interaktif</h2>
+      <small style="opacity:0.8">Uji pemahamanmu — 10 soal, timer 60 detik</small>
+    </div>
+
+    <div class="quiz-card quiz" id="quiz-card">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div class="hud">
+          <div class="timer"><i class="fa-solid fa-hourglass-end" style="margin-right:6px;color:#0fb5d2"></i>Waktu: <span id="quiz-timer">60</span>s</div>
+          <div style="margin-left:8px;font-size:13px;opacity:0.9"><i class="fa-solid fa-star" style="margin-right:6px;color:#7dd3fc"></i>Skor: <span id="quiz-score">0</span></div>
+        </div>
+        <div style="width:40%;min-width:160px">
+          <div class="progress" aria-hidden="true"><span id="quiz-progress" style="width:0%"></span></div>
+        </div>
+      </div>
+
+      <div id="question-area" style="margin-top:12px"></div>
+
+      <div style="display:flex;gap:12px;margin-top:12px">
+        <button id="next-btn" style="padding:10px 14px;border-radius:10px;background:linear-gradient(90deg,#0fb5d2,#63d2ee);border:none;color:#012;font-weight:700;cursor:pointer"><i class="fa-solid fa-arrow-right" style="margin-right:6px"></i>Selanjutnya</button>
+        <button id="restart-quiz" style="padding:10px 14px;border-radius:10px;background:transparent;border:1px solid rgba(255,255,255,0.06);color:#dff9ff;cursor:pointer"><i class="fa-solid fa-rotate-right" style="margin-right:6px"></i>Ulang Quiz</button>
+      </div>
+
+      <div id="quiz-result" style="margin-top:12px;display:none"></div>
+    </div>
+  </section>
+
+  <!-- Game -->
+  <section id="game" style="margin-top:28px">
+    <div class="section-title">
+      <h2 style="font-size:20px"><i class="fa-solid fa-gamepad" style="margin-right:10px;color:#0fb5d2"></i>Game: Tangkap Jawaban Benar</h2>
+      <small style="opacity:0.8">Tangkap jawaban yang benar untuk mendapatkan poin — 45 detik</small>
+    </div>
+
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+        <div><strong><i class="fa-solid fa-question" style="margin-right:8px;color:#0fb5d2"></i><span id="game-question">Tekan "Mulai" untuk menerima pertanyaan</span></strong></div>
+        <div class="hud">
+          <div style="font-size:13px"><i class="fa-solid fa-hourglass-end" style="margin-right:6px;color:#0fb5d2"></i>Timer: <span id="game-timer">45</span>s</div>
+          <div style="margin-left:8px;font-size:13px"><i class="fa-solid fa-star" style="margin-right:6px;color:#7dd3fc"></i>Skor: <span id="game-score">0</span></div>
+          <div style="margin-left:8px;font-size:13px"><i class="fa-solid fa-heart" style="margin-right:6px;color:#ff6b6b"></i>Nyawa: <span id="game-lives">3</span></div>
+        </div>
+      </div>
+
+      <div class="game-area" id="game-area" aria-live="polite"></div>
+
+      <div style="display:flex;gap:8px;margin-top:10px">
+        <button id="start-game" style="padding:10px 14px;border-radius:10px;background:linear-gradient(90deg,#0fb5d2,#63d2ee);border:none;color:#012;font-weight:700;cursor:pointer"><i class="fa-solid fa-play" style="margin-right:6px"></i>Mulai Game</button>
+        <button id="restart-game" style="padding:10px 14px;border-radius:10px;background:transparent;border:1px solid rgba(255,255,255,0.06);color:#dff9ff;cursor:pointer"><i class="fa-solid fa-rotate-right" style="margin-right:6px"></i>Main Lagi</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Grafik -->
+  <section id="grafik" style="margin-top:28px">
+    <div class="section-title">
+      <h2 style="font-size:20px"><i class="fa-solid fa-chart-line" style="margin-right:10px;color:#0fb5d2"></i>Grafik Inflasi Indonesia</h2>
+      <small style="opacity:0.8">Line chart beberapa tahun terakhir</small>
+    </div>
+
+    <div class="chart-card">
+      <canvas id="inflationChart" height="120"></canvas>
+    </div>
+
+    <div class="card full" style="margin-top:14px">
+      <h3 style="font-size:16px"><i class="fa-solid fa-bars" style="margin-right:10px;color:#0fb5d2"></i>Penjelasan Grafik</h3>
+      <p style="color:#dff9ff;margin-top:10px;font-size:14px">
+        Grafik di atas menunjukkan tren inflasi Indonesia dari tahun 2017 hingga 2025. Sumbu vertikal (Y) merepresentasikan tingkat inflasi dalam persen (%), sementara sumbu horizontal (X) menunjukkan tahun-tahun yang dianalisis.
+      </p>
+      <ul style="color:#dff9ff;margin-top:8px;margin-left:20px;font-size:14px">
+        <li><strong>Lonjakan tahun 2022:</strong> Inflasi mencapai puncaknya pada 2022 (5,3%) karena dampak kenaikan harga BBM dan pemulihan pasca pandemi.</li>
+        <li><strong>Penurunan tahun 2023-2024:</strong> Bank Indonesia berhasil menurunkan inflasi melalui kebijakan ketat, mencapai 3,9% di 2024.</li>
+        <li><strong>Target inflasi:</strong> BI menargetkan inflasi di rentang 2-3% untuk menjaga stabilitas ekonomi dan daya beli masyarakat.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- Tentang -->
+  <section id="tentang" style="margin-top:28px">
+    <div class="section-title">
+      <h2 style="font-size:20px"><i class="fa-solid fa-circle-info" style="margin-right:10px;color:#0fb5d2"></i>Tentang</h2>
+    </div>
+
+    <div class="card full">
+      <p style="color:#dff9ff"><i class="fa-solid fa-star" style="margin-right:10px;color:#7dd3fc"></i>Website edukasi sederhana ini dibuat untuk membantu siswi SMK kelas 10 memahami konsep inflasi secara visual, interaktif, dan menyenangkan. Materi dirancang ringkas tetapi lengkap untuk kebutuhan pembelajaran dasar.</p>
+      <p style="font-size:13px;color:#dff9ff;margin-top:10px"><i class="fa-solid fa-lightbulb" style="margin-right:10px;color:#0fb5d2"></i>Saran perbaikan/penambahan: lebih banyak contoh lokal, grafik interaktif per komoditas, dan penjelasan video singkat.</p>
+    </div>
+  </section>
+</main>
+
+<!-- Footer -->
+<footer class="footer">
+  <small><i class="fa-solid fa-copyright" style="margin-right:6px"></i>2026 Inflasi.ID · <i class="fa-solid fa-graduation-cap" style="margin-right:6px"></i>Belajar Ekonomi untuk SMK</small>
+</footer>
+
+<!-- Dark overlay for popups -->
+<div id="overlay" style="position:fixed;inset:0;background:rgba(0,0,0,0.5);display:none;align-items:center;justify-content:center;z-index:90"></div>
+
+<script>
+// ----------------- QUIZ -----------------
+const quizData = [
+  {
+    q: "Jumlah uang beredar meningkat ketika inflasi naik dalam perekonomian....",
+    a: ["Tidak ada perubahan","Berkurang","Meningkatkan","Tak satupun dari ini"],
+    correct : 2
+  },
+  {
+    q: "Manakah dari prinsip-prinsip berikut ini yang merupakan kebalikan dari inflasi.....",
+    a: ["Resesi","Stagflasi","Deflasi","Tidak ada yang diatas"],
+    correct : 2
+  },
+  {
+    q: ".... mencoba membandingkan inflasi dengan perampok" ,
+    a: ["Profesor Brahmand dan Wakeel","Profesor Key","Amartya Sen","Profesor Jagdish Bhagwati"],
+    correct :0
+  },
+  {
+    q: "Salah satu kebijakan untuk menurunkan inflasi adalah ...",
+    a: ["Menurunkan suku bunga","Mencetak uang lebih banyak","Menaikkan suku bunga","Menurunkan pajak tanpa batas"],
+    correct:2
+  },
+  {
+    q: "Daya beli menurun saat inflasi berarti ...",
+    a: ["Uang bisa membeli lebih banyak barang","Uang bisa membeli lebih sedikit barang","Harga stabil","Pendapatan naik otomatis"],
+    correct:1
+  },
+  {
+    q: "Inflasi moderat biasanya ...",
+    a: ["Selalu buruk untuk semua pihak","Menunjukkan perekonomian stagnan","Dapat menandakan pertumbuhan ekonomi jika terkendali","Sama dengan deflasi"],
+    correct:2
+  },
+  {
+    q: "Salah satu akibat inflasi tinggi adalah ...",
+    a: ["Peningkatan nilai tabungan secara real","Menurunnya investasi akibat ketidakpastian","Harga barang menjadi lebih murah","Meningkatnya daya beli"],
+    correct:1
+  },
+  {
+    q: "setelah inflasi adalah hasil dari kenaikan nilaifaktor produksi, hasilnya adalah....",
+    a: ["Inflasi yang mendorong biaya","Stagflasi","Inflasi permintaan-tarik","Devaluasi"],
+    correct : 0
+  },
+  {
+    q: "Contoh inflasi di kehidupan sehari-hari adalah ...",
+    a: ["Harga roti naik dari Rp5.000 ke Rp7.000","Barang diskon besar-besaran","Nilai tukar tetap","Pendapatan yang meningkat otomatis"],
+    correct:0
+  },
+  {
+    q: "Salah satu indikator bahwa inflasi terkendali adalah ...",
+    a: ["Harga naik drastis setiap bulan","Inflasi berada pada target bank sentral","Ketersediaan barang sangat terbatas","Suku bunga nol"],
+    correct:1
+  }
+];
+
+let quizIndex = 0;
+let quizScore = 0;
+let quizTime = 60;
+let quizTimerInterval = null;
+const qArea = document.getElementById('question-area');
+const timerEl = document.getElementById('quiz-timer');
+const scoreEl = document.getElementById('quiz-score');
+const progressEl = document.getElementById('quiz-progress');
+const nextBtn = document.getElementById('next-btn');
+const restartBtn = document.getElementById('restart-quiz');
+const resultEl = document.getElementById('quiz-result');
+
+function startQuiz(){
+  quizIndex=0; quizScore=0; quizTime=60;
+  scoreEl.textContent = quizScore;
+  timerEl.textContent = quizTime;
+  progressEl.style.width = '0%';
+  resultEl.style.display='none';
+  loadQuestion();
+  if (quizTimerInterval) clearInterval(quizTimerInterval);
+  quizTimerInterval = setInterval(()=>{
+    quizTime--;
+    timerEl.textContent = quizTime;
+    if (quizTime<=0){ finishQuiz(); }
+  },1000);
+}
+function loadQuestion(){
+  const data = quizData[quizIndex];
+  qArea.innerHTML = `
+    <div class="quiz-card">
+      <div class="q-title">Soal ${quizIndex+1}. ${data.q}</div>
+      <div class="options">
+        ${data.a.map((opt,i) => `<div class="option" data-index="${i}">${opt}</div>`).join('')}
+      </div>
+    </div>
+  `;
+  // attach listeners
+  document.querySelectorAll('.option').forEach(el=>{
+    el.addEventListener('click',()=>{
+      handleAnswer(parseInt(el.dataset.index), el);
+    });
+  });
+  progressEl.style.width = `${Math.round((quizIndex/quizData.length)*100)}%`;
+}
+function handleAnswer(selected, el){
+  const correct = quizData[quizIndex].correct;
+  if (selected === correct){
+    quizScore += 10;
+    el.classList.add('correct');
+  } else {
+    el.classList.add('wrong');
+    // highlight correct
+    const opts = document.querySelectorAll('.option');
+    opts.forEach(o=>{ if (parseInt(o.dataset.index)===correct) o.classList.add('correct')});
+  }
+  scoreEl.textContent = quizScore;
+  // disable options
+  document.querySelectorAll('.option').forEach(o=> o.style.pointerEvents='none');
+}
+nextBtn.addEventListener('click',()=>{
+  quizIndex++;
+  if (quizIndex >= quizData.length){ finishQuiz(); return; }
+  loadQuestion();
+});
+restartBtn.addEventListener('click', startQuiz);
+function finishQuiz(){
+  if (quizTimerInterval) clearInterval(quizTimerInterval);
+  progressEl.style.width = `100%`;
+  qArea.innerHTML = '';
+  resultEl.style.display='block';
+  resultEl.innerHTML = `<div style="padding:12px;border-radius:10px;background:linear-gradient(90deg,#0fb5d2,#63d2ee);color:#012;font-weight:700"><i class="fa-solid fa-check-circle" style="margin-right:8px"></i>Quiz selesai! Skor akhir: ${quizScore} / ${quizData.length*10}</div>`;
+}
+
+// auto start quiz section when visited
+startQuiz();
+
+// ----------------- GAME -----------------
+const gameArea = document.getElementById('game-area');
+const startGameBtn = document.getElementById('start-game');
+const restartGameBtn = document.getElementById('restart-game');
+const gameTimerEl = document.getElementById('game-timer');
+const gameScoreEl = document.getElementById('game-score');
+const gameLivesEl = document.getElementById('game-lives');
+const gameQuestionEl = document.getElementById('game-question');
+
+let gameTimer = 45, gameScore = 0, gameLives = 3;
+let gameInterval = null, spawnInterval = null;
+const gameQuestions = [
+  {q:"Apa itu inflasi?", a:"Kenaikan umum harga barang dan jasa"},
+  {q:"Indeks umum untuk mengukur inflasi?", a:"CPI (Consumer Price Index)"},
+  {q:"Salah satu penyebab inflasi?", a:"Permintaan melebihi pasokan"},
+  {q:"Tindakan bank sentral untuk menekan inflasi?", a:"Menaikkan suku bunga"},
+  {q:"Daya beli menurun berarti ...", a:"Uang beli lebih sedikit"},
+  {q:"Inflasi akibat biaya produksi disebut ...", a:"Cost-push"},
+];
+let currentGameQuestion = null;
+
+function pickQuestion(){
+  currentGameQuestion = gameQuestions[Math.floor(Math.random()*gameQuestions.length)];
+  gameQuestionEl.textContent = currentGameQuestion.q;
+}
+function spawnAnswer(){
+  const correct = Math.random() < 0.35; // 35% chance of correct falling
+  const text = correct ? currentGameQuestion.a : randomWrong();
+  const el = document.createElement('div');
+  el.className='falling';
+  el.textContent = text;
+  el.style.left = `${Math.random()*80}%`;
+  el.style.background = correct ? 'linear-gradient(90deg,#7be495,#0fb5d2)' : 'linear-gradient(90deg,#ffd1d1,#ff9c9c)';
+  el.dataset.correct = correct ? '1' : '0';
+  gameArea.appendChild(el);
+
+  // falling animation:
+  const speed = 20000 - Math.random()*12000; // ms to reach bottom
+  const start = performance.now();
+  function animate(now){
+    const t = (now-start)/speed;
+    if (t>=1){
+      // reached bottom
+      if (el.parentElement) el.remove();
+      if (el.dataset.correct==='1'){ /* missed correct -> lose life */ gameLives--; updateHUD(); if (gameLives<=0) endGame(); }
+      return;
+    }
+    el.style.top = `${t*100}%`;
+    requestAnimationFrame(animate);
+  }
+  requestAnimationFrame(animate);
+
+  el.addEventListener('click', ()=>{
+    if (el.dataset.correct==='1'){ gameScore += 5; } else { gameScore = Math.max(0, gameScore-3); gameLives--; }
+    updateHUD();
+    el.remove();
+    if (gameLives<=0) endGame();
+  });
+}
+function randomWrong(){
+  const wrongs = [
+    "Menurunnya harga umum","GDP","Nilai saham naik terus","Suku bunga nol","Inflasi = deflasi","Pembayaran utang saja"
+  ];
+  return wrongs[Math.floor(Math.random()*wrongs.length)];
+}
+function updateHUD(){
+  gameTimerEl.textContent = gameTimer;
+  gameScoreEl.textContent = gameScore;
+  gameLivesEl.textContent = gameLives;
+}
+function startGame(){
+  clearGame();
+  gameTimer = 45; gameScore = 0; gameLives = 3;
+  updateHUD();
+  pickQuestion();
+  spawnInterval = setInterval(spawnAnswer, 900);
+  gameInterval = setInterval(()=>{
+    gameTimer--;
+    gameTimerEl.textContent = gameTimer;
+    if (gameTimer<=0) endGame();
+  },1000);
+}
+function clearGame(){
+  if (spawnInterval) clearInterval(spawnInterval);
+  if (gameInterval) clearInterval(gameInterval);
+  gameArea.innerHTML = '';
+}
+function endGame(){
+  clearGame();
+  // show popup
+  const overlay = document.getElementById('overlay');
+  overlay.style.display='flex';
+  overlay.innerHTML = `<div style="background:linear-gradient(135deg,#012a38,#063a5a);padding:20px;border-radius:14px;color:#eaffff;box-shadow:var(--glow);max-width:420px;text-align:center">
+    <h3><i class="fa-solid fa-trophy" style="margin-right:10px;color:#7dd3fc"></i>Hasil Game</h3>
+    <p style="margin-top:12px"><i class="fa-solid fa-star" style="margin-right:8px;color:#7dd3fc"></i>Skormu: <strong>${gameScore}</strong></p>
+    <p><i class="fa-solid fa-hourglass-end" style="margin-right:8px;color:#0fb5d2"></i>Waktu tersisa: <strong>${gameTimer}s</strong></p>
+    <button id="close-game" style="margin-top:10px;padding:8px 12px;border-radius:10px;border:none;background:linear-gradient(90deg,#0fb5d2,#63d2ee);color:#012;font-weight:700"><i class="fa-solid fa-check" style="margin-right:6px"></i>Tutup</button>
+  </div>`;
+  document.getElementById('close-game').addEventListener('click', ()=>{ overlay.style.display='none'; });
+}
+startGameBtn.addEventListener('click', startGame);
+restartGameBtn.addEventListener('click', startGame);
+
+// ----------------- CHART.JS -----------------
+const ctx = document.getElementById('inflationChart').getContext('2d');
+const years = [2017,2018,2019,2020,2021,2022,2023,2024,2025];
+const values = [3.6,3.8,2.7,3.2,1.9,4.3,5.3,3.9,2.5]; // contoh data (persentase)
+const chart = new Chart(ctx, {
+  type:'line',
+  data:{
+    labels: years,
+    datasets:[{
+      label:'Inflasi Indonesia (%)',
+      data: values,
+      borderColor:'#0fb5d2',
+      backgroundColor: 'rgba(11,181,210,0.12)',
+      tension:0.3,
+      pointRadius:6,
+      pointBackgroundColor:'#7dd3fc',
+      fill:true
+    }]
+  },
+  options:{
+    responsive:true,
+    maintainAspectRatio:false,
+    scales:{
+      y:{ beginAtZero:false, ticks:{ color:'#dff9ff' } },
+      x:{ ticks:{ color:'#dff9ff' } }
+    },
+    plugins: { legend:{ labels:{ color:'#dff9ff' } } }
+  }
+});
+
+// accessibility: smooth scroll behavior when clicking nav anchors
+document.querySelectorAll('.nav-links a, .cta').forEach(a=>{
+  a.addEventListener('click', (e)=>{
+    const href = a.getAttribute('href');
+    if (href && href.startsWith('#')){
+      e.preventDefault();
+      const el = document.querySelector(href);
+      if (el) el.scrollIntoView({behavior:'smooth', block:'start'});
+    }
+  });
+});
+
+// small accessibility improvement: allow pressing Enter on quiz options
+document.addEventListener('keydown', (e)=>{
+  if (e.key==='Enter'){
+    const opts = document.querySelectorAll('.option');
+    for (let o of opts){
+      if (o && o.style.pointerEvents !== 'none'){
+        o.click();
+        break;
+      }
+    }
+  }
+});
+</script>
+
+</body>
+</html>
